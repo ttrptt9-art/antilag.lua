@@ -35,25 +35,30 @@ end
 local gui = buat("ScreenGui", {Name = "AntilagRavi", ResetOnSpawn = false}, parent)
 
 local panel = buat("Frame", {
-	Size = UDim2.fromOffset(280, 210), Position = UDim2.new(0.5, -140, 0.5, -105),
-	BackgroundColor3 = Color3.fromRGB(16, 26, 46), ClipsDescendants = true,
+	Size = UDim2.fromOffset(280, 252), Position = UDim2.new(0.5, -140, 0.5, -126),
+	BackgroundColor3 = Color3.new(1, 1, 1), ClipsDescendants = true,
 	Active = true, Draggable = true,
 }, gui)
 sudut(panel, 14)
-buat("UIStroke", {Color = Color3.fromRGB(58, 86, 130), Thickness = 2}, panel)
+buat("UIStroke", {Color = Color3.fromRGB(58, 86, 130), Thickness = 1}, panel)
+buat("UIGradient", {
+	Rotation = 90,
+	Color = ColorSequence.new(Color3.fromRGB(22, 32, 52), Color3.fromRGB(9, 13, 22)),
+}, panel)
 
 -- Salju turun
 local function salju()
-	local s = math.random(3, 7)
 	local x = math.random()
-	local f = buat("Frame", {
-		Size = UDim2.fromOffset(s, s), Position = UDim2.new(x, 0, 0, -10),
-		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.3,
-		BorderSizePixel = 0,
+	local f = buat("TextLabel", {
+		Size = UDim2.fromOffset(16, 16), Position = UDim2.new(x, 0, 0, -16),
+		BackgroundTransparency = 1, Text = "❄", TextSize = math.random(8, 15),
+		TextColor3 = Color3.fromRGB(225, 236, 250), TextTransparency = math.random(30, 65) / 100,
+		Rotation = math.random(0, 360),
 	}, panel)
-	sudut(f, 10)
-	local t = TweenService:Create(f, TweenInfo.new(math.random(30, 60) / 10, Enum.EasingStyle.Linear),
-		{Position = UDim2.new(x + math.random(-10, 10) / 100, 0, 1, 10)})
+	local t = TweenService:Create(f, TweenInfo.new(math.random(40, 80) / 10, Enum.EasingStyle.Linear), {
+		Position = UDim2.new(x + math.random(-15, 15) / 100, 0, 1, 10),
+		Rotation = f.Rotation + math.random(-180, 180),
+	})
 	t.Completed:Connect(function() f:Destroy() end)
 	t:Play()
 end
@@ -76,7 +81,13 @@ local function teks(kelas, isi, y, tinggi)
 	return o
 end
 
-teks("TextLabel", "❄ ANTILAG BY RAVI ❄", 10, 34)
+local judul = teks("TextLabel", "ANTILAG  •  RAVI", 10, 34)
+judul.BackgroundTransparency = 1
+judul.TextSize = 17
+buat("Frame", {
+	Size = UDim2.new(1, -30, 0, 1), Position = UDim2.fromOffset(15, 48),
+	BackgroundColor3 = Color3.fromRGB(58, 86, 130), BorderSizePixel = 0,
+}, panel)
 
 local kotak = teks("TextBox", "", 62, 38)
 kotak.PlaceholderText = "Masukkan password"
@@ -84,6 +95,16 @@ kotak.ClearTextOnFocus = false
 local masuk = teks("TextButton", "MASUK", 110, 38)
 local status = teks("TextLabel", "Dibuat oleh Ravi", 165, 30)
 status.BackgroundTransparency = 1
+
+local afk = teks("TextButton", "MODE AFK: MATI", 203, 36)
+afk.Visible = false
+local layar = true
+afk.Activated:Connect(function()
+	layar = not layar
+	RunService:Set3dRenderingEnabled(layar)
+	afk.Text = layar and "MODE AFK: MATI" or "MODE AFK: NYALA"
+end)
+gui.Destroying:Connect(function() RunService:Set3dRenderingEnabled(true) end)
 
 -- Antilag
 local aktif = false
@@ -105,6 +126,8 @@ local function ringankan(o)
 				o.Transparency = 1
 			end
 			o.CastShadow = false
+			o.Color = Color3.fromRGB(130, 130, 130)
+			if o:IsA("UnionOperation") then o.UsePartColor = true end
 			o.Reflectance = 0
 			o.Material = Enum.Material.SmoothPlastic
 			if o:IsA("MeshPart") then o.TextureID = "" end
@@ -151,6 +174,12 @@ local function antilag()
 	end)
 	pcall(function() sethiddenproperty(workspace.Terrain, "Decoration", false) end)
 	pcall(function() setfpscap(999) end)
+	pcall(function()
+		for _, m in ipairs(Enum.Material:GetEnumItems()) do
+			pcall(function() workspace.Terrain:SetMaterialColor(m, Color3.fromRGB(110, 110, 110)) end)
+		end
+		workspace.Terrain.WaterColor = Color3.fromRGB(110, 110, 110)
+	end)
 	workspace.DescendantAdded:Connect(ringankan)
 	Lighting.DescendantAdded:Connect(ringankan)
 	for _, induk in ipairs({Lighting, workspace}) do
@@ -172,6 +201,7 @@ masuk.Activated:Connect(function()
 		kotak.Visible = false
 		masuk.Text = "AKTIFKAN ANTILAG"
 		status.Text = "Selamat datang!"
+		afk.Visible = true
 	elseif not aktif then
 		aktif = true
 		masuk.Text = "MEMPROSES..."
@@ -181,7 +211,7 @@ masuk.Activated:Connect(function()
 		RunService.RenderStepped:Connect(function()
 			frame += 1
 			if os.clock() - waktu >= 1 then
-				status.Text = "FPS: " .. frame .. " | by Ravi"
+				status.Text = "FPS: " .. frame .. "  |  Ping: " .. math.floor(player:GetNetworkPing() * 1000) .. " ms"
 				frame, waktu = 0, os.clock()
 			end
 		end)
