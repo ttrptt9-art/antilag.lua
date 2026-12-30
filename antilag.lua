@@ -1,7 +1,15 @@
 -- Antilag by Ravi (hanya tampilan di perangkat sendiri)
 -- Grafis kembali normal setelah keluar lalu masuk lagi.
 
-local PASSWORD = "raviganteng"
+local KUNCI = 1376426331
+
+local function acak(t)
+	local n = 5381
+	for i = 1, #t do
+		n = (n * 33 + string.byte(t, i)) % 4294967296
+	end
+	return n
+end
 
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
@@ -113,6 +121,14 @@ local function ringankan(o)
 			o.Enabled = false
 		elseif o:IsA("Explosion") then
 			o.Visible = false
+		elseif o:IsA("SurfaceGui") or o:IsA("BillboardGui") then
+			o.Enabled = false -- papan tulisan dan nama di map
+		elseif o:IsA("Animator") then
+			-- hentikan animasi NPC (bukan pemain)
+			local model = o:FindFirstAncestorOfClass("Model")
+			if model and not Players:GetPlayerFromCharacter(model) then
+				for _, t in ipairs(o:GetPlayingAnimationTracks()) do t:Stop(0) end
+			end
 		elseif o:IsA("Sky") then
 			o:Destroy()
 		elseif o:IsA("Atmosphere") then
@@ -148,7 +164,7 @@ end
 local terbuka = false
 masuk.Activated:Connect(function()
 	if not terbuka then
-		if kotak.Text ~= PASSWORD then
+		if acak(kotak.Text) ~= KUNCI then
 			status.Text = "Password salah!"
 			return
 		end
